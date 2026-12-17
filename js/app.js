@@ -145,9 +145,6 @@ document.addEventListener("DOMContentLoaded", () => {
 // --------------------------------------------- //
 // loader main
 function mxdLoader() {
-  const content = document.querySelector('body');
-  const imgLoad = imagesLoaded(content);
-
   function mxdSafeSessionGet(key) {
     try {
       return sessionStorage.getItem(key);
@@ -191,10 +188,7 @@ function mxdLoader() {
 
   const loaderTime = 1.2;
 
-  Promise.all([
-    new Promise(resolve => imgLoad.on("done", resolve)),
-    new Promise(resolve => setTimeout(resolve, loaderTime * 1000))
-  ]).then(() => {
+  setTimeout(() => {
   gsap.timeline()
     .add(hideLoader())
     .add(() => {
@@ -202,7 +196,7 @@ function mxdLoader() {
       mxdPageTransition();
       pageAppearance();
     });
-  });
+  }, loaderTime * 1000);
 
 }
 // page transition
