@@ -41,6 +41,17 @@
 .mxd-logo__image,.menu-logo__image{filter:brightness(0) invert(1);width:48px;height:40px;object-fit:contain}
 .mxd-logo__text,.menu-logo__text{display:flex;flex-direction:row;gap:0;white-space:nowrap}
 .mxd-logo__text span,.menu-logo__text span{white-space:nowrap}
+@media (max-width: 767px) {
+  .mxd-header .mxd-logo,
+  .mxd-menu__logo .menu-logo {
+    color: #fff;
+    mix-blend-mode: normal;
+  }
+  .mxd-header .mxd-logo__text,
+  .mxd-menu__logo .menu-logo__text {
+    color: inherit;
+  }
+}
 .mxd-hero-02__cover-img img{visibility:hidden}
 </style>
 </head>
