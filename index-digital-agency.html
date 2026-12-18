@@ -41,15 +41,22 @@
 .mxd-logo__image,.menu-logo__image{filter:brightness(0) invert(1);width:48px;height:40px;object-fit:contain}
 .mxd-logo__text,.menu-logo__text{display:flex;flex-direction:row;gap:0;white-space:nowrap}
 .mxd-logo__text span,.menu-logo__text span{white-space:nowrap}
-@media (max-width: 767px) {
+@media (max-width: 1199px) {
   .mxd-header .mxd-logo,
   .mxd-menu__logo .menu-logo {
     color: #fff;
     mix-blend-mode: normal;
+    isolation: isolate;
   }
   .mxd-header .mxd-logo__text,
   .mxd-menu__logo .menu-logo__text {
-    color: inherit;
+    color: #fff;
+    mix-blend-mode: normal;
+  }
+  .mxd-header .mxd-logo__image,
+  .mxd-menu__logo .menu-logo__image {
+    filter: brightness(0) invert(1);
+    mix-blend-mode: normal;
   }
 }
 .mxd-hero-02__cover-img img{visibility:hidden}
