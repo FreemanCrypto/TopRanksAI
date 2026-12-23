@@ -67,6 +67,23 @@
 #about .mxd-process-points__divider.accent { background-color: #171714; }
 #contact p { margin-top: 2rem; }
 .studio-footer { padding-block: 3rem; }
+.studio-showcase { width: 100%; }
+.studio-showcase__panel {
+  display: grid;
+  align-items: center;
+  aspect-ratio: 3 / 2;
+  padding-inline: clamp(1.5rem, 6vw, 9rem);
+  background: #24231f;
+}
+.studio-showcase__panel:nth-child(2) { background: #34322d; }
+.studio-showcase__panel:nth-child(3) { background: #191a17; }
+.studio-showcase__panel h2 {
+  color: #f5f1e8;
+  font-size: clamp(2.8rem, 5vw, 7rem);
+}
+@media (max-width: 767px) {
+  .studio-showcase__panel { aspect-ratio: 4 / 5; }
+}
 </style>
 </head>
 
@@ -241,6 +258,12 @@
         </div>
       </div>
       <!-- Section - About Process End -->
+
+      <section id="showcase" class="studio-showcase" aria-label="Showcase">
+        <div class="studio-showcase__panel"><h2>Film</h2></div>
+        <div class="studio-showcase__panel"><h2>Advertising</h2></div>
+        <div class="studio-showcase__panel"><h2>Originals</h2></div>
+      </section>
 
       <section id="contact" class="mxd-section padding-top-manifest-m padding-bottom-default">
         <div class="mxd-container grid-l-container">
