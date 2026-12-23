@@ -84,6 +84,56 @@
 @media (max-width: 767px) {
   .studio-showcase__panel { aspect-ratio: 4 / 5; }
 }
+
+.studio-contact {
+  background: #171816;
+  color: #f5f1e8;
+  padding: clamp(6rem, 11vw, 16rem) 2rem;
+  text-align: center;
+}
+.studio-contact__inner { max-width: 110rem; margin-inline: auto; }
+.studio-contact h2, .studio-contact p { color: inherit; }
+.studio-contact h2 { font-size: clamp(3.6rem, 7vw, 10rem); line-height: 1; }
+#contact .studio-contact__label {
+  color: #d7f23b;
+  font-size: 1.3rem;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  margin: 0 0 2.5rem;
+}
+.studio-contact__reel {
+  position: relative;
+  width: min(100%, 76rem);
+  margin: clamp(3rem, 6vw, 7rem) auto 0;
+  aspect-ratio: 2.7 / 1;
+}
+.studio-contact__clip {
+  position: absolute;
+  top: 50%;
+  width: 36%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  transform: translateY(-50%);
+  opacity: .35;
+  background: #272823;
+  border-radius: .4rem;
+}
+.studio-contact__clip[data-slot="left"] { left: 0; }
+.studio-contact__clip[data-slot="right"] { right: 0; }
+.studio-contact__clip[data-slot="center"] {
+  left: 24%;
+  width: 52%;
+  opacity: 1;
+  z-index: 1;
+}
+.studio-contact__play {
+  margin-top: 2rem;
+  color: #f5f1e8;
+  border: 1px solid currentColor;
+  border-radius: 3rem;
+  padding: .6rem 1.4rem;
+  background: transparent;
+}
 </style>
 </head>
 
@@ -265,12 +315,17 @@
         <div class="studio-showcase__panel"><h2>Originals</h2></div>
       </section>
 
-      <section id="contact" class="mxd-section padding-top-manifest-m padding-bottom-default">
-        <div class="mxd-container grid-l-container">
-          <div class="mxd-grid-item">
-            <h2>What story could we tell with you?</h2>
-            <p>We make short dramas for brands. One film or a series.</p>
+      <section id="contact" class="studio-contact" aria-labelledby="studio-contact-title">
+        <div class="studio-contact__inner">
+          <p class="studio-contact__label">Contact</p>
+          <h2 id="studio-contact-title">What story could we tell with you?</h2>
+          <p>We make short dramas for brands. One film or a series.</p>
+          <div class="studio-contact__reel" aria-label="Three takes on the same thumbs-up">
+            <video aria-label="Brent thumbs-up" class="studio-contact__clip" data-slot="center" muted playsinline preload="none" poster="https://cdn.openart.ai/openart/thumbnail/production/2026-12/create-video/5m8yoGRtvR7LxEMYS7vR/video_1798040822116_0fc09316_1798040822133_c522a055_1798040825836_26384b08.webp" src="https://cdn.openart.ai/openart-ai/production/2026-12/create-video/5m8yoGRtvR7LxEMYS7vR/video_1798040822116_0fc09316_1798040822133_c522a055.mp4"></video>
+            <video aria-label="Alien thumbs-up" class="studio-contact__clip" data-slot="right" muted playsinline preload="none" poster="https://cdn.openart.ai/openart/thumbnail/production/2026-12/create-video/5m8yoGRtvR7LxEMYS7vR/cgt-20261224061051-fjwr3_1798063966888_473c62b0_1798063970867_c717e43c.webp" src="https://cdn.openart.ai/openart-ai/production/2026-12/create-video/5m8yoGRtvR7LxEMYS7vR/cgt-20261224061051-fjwr3_1798063966888_473c62b0.mp4"></video>
+            <video aria-label="Cleopatra thumbs-up" class="studio-contact__clip" data-slot="left" muted playsinline preload="none" poster="https://cdn.openart.ai/openart/thumbnail/production/2026-12/create-video/5m8yoGRtvR7LxEMYS7vR/cgt-20261224063205-0snbd_1798065256609_26cd08f7_1798065260625_41d2e419.webp" src="https://cdn.openart.ai/openart-ai/production/2026-12/create-video/5m8yoGRtvR7LxEMYS7vR/cgt-20261224063205-0snbd_1798065256609_26cd08f7.mp4"></video>
           </div>
+          <button class="studio-contact__play" type="button" hidden>Play loop</button>
         </div>
       </section>
 
@@ -299,6 +354,64 @@
     <script src="js/libs.min.js"></script>
     <script src="js/app.js"></script>
     <!-- Load Scripts End -->
+    <script>
+      (() => {
+        const section = document.querySelector('.studio-contact');
+        const reel = section.querySelector('.studio-contact__reel');
+        const clips = [...reel.querySelectorAll('video')];
+        const button = section.querySelector('.studio-contact__play');
+        let active = 0;
+        let visible = false;
+        let wantsPlay = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const failed = new Set();
+
+        function updatePlayback() {
+          button.textContent = wantsPlay ? 'Pause loop' : 'Play loop';
+          clips.forEach((clip, index) => {
+            clip.dataset.slot = ['center', 'right', 'left'][(index - active + clips.length) % clips.length];
+            if (index !== active || !visible || !wantsPlay) clip.pause();
+          });
+          if (visible && wantsPlay && !failed.has(active)) {
+            clips[active].play().catch(() => {
+              if (!clips[active].paused || !visible) return;
+              wantsPlay = false;
+              button.textContent = 'Play loop';
+            });
+          }
+        }
+
+        function advance() {
+          for (let offset = 1; offset <= clips.length; offset++) {
+            const next = (active + offset) % clips.length;
+            if (failed.has(next)) continue;
+            active = next;
+            if (clips[active].readyState) clips[active].currentTime = 0;
+            updatePlayback();
+            return;
+          }
+          wantsPlay = false;
+          updatePlayback();
+        }
+
+        clips.forEach((clip, index) => {
+          clip.addEventListener('ended', () => { if (index === active) advance(); });
+          clip.addEventListener('error', () => {
+            failed.add(index);
+            if (index === active) advance();
+          });
+        });
+        button.hidden = false;
+        button.addEventListener('click', () => {
+          wantsPlay = !wantsPlay;
+          updatePlayback();
+        });
+        new IntersectionObserver(([entry]) => {
+          visible = entry.isIntersecting;
+          updatePlayback();
+        }).observe(reel);
+        updatePlayback();
+      })();
+    </script>
     
   </body>
 
